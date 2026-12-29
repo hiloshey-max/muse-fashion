@@ -60,7 +60,7 @@ def sheets(out, clips):
                     path=out/key/"last.jpg"
                     text=key+" END"
                 elif i in bins[key]:
-                    t=clip['frame_times'][i]
+                    t=bins[key][i]
                     path=out/key/f"t_{t:08.3f}.jpg"
                     text=f"{key} {t:.3f}s"
                 else: continue

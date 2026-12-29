@@ -1,4 +1,4 @@
 interface:
   display_name: "Muse Fashion · 服装视频"
-  short_description: "根据服装图拆解对标短片，编写分秒提示词，核对成片动作和版型"
+  short_description: "按原视频人物直接换装，或按商品图复刻镜头，检查成片动作和版型"
   default_prompt: "用 $muse-fashion 分析这条对标视频，按我的服装图写一版分秒提示词，先保留为草稿。"

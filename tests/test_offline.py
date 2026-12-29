@@ -27,6 +27,25 @@ class OfflineTest(unittest.TestCase):
             self.assertTrue((output / "review_06.jpg").is_file())
             self.assertNotEqual(subprocess.run(args, cwd=ROOT, capture_output=True).returncode, 0)
 
+    def test_direct_outfit_review(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "review"
+            # Low fps leaves empty half-second bins in the comparison.
+            sparse = Path(tmp) / "sparse.mp4"
+            subprocess.run(["ffmpeg", "-v", "error", "-i", "examples/cafe.mp4",
+                            "-vf", "fps=1,scale=180:320", "-t", "3", str(sparse)],
+                           cwd=ROOT, check=True)
+            subprocess.run([sys.executable, str(SCRIPTS / "shot_review.py"),
+                            str(sparse), str(output), "--result", "examples/cafe.mp4"],
+                           cwd=ROOT, check=True)
+            report = json.loads((output / "metrics.json").read_text("utf8"))
+            self.assertEqual(report["REF"]["frame_times"], [0, 1, 2])
+            clip = report["MUSE"]
+            self.assertEqual(clip["duration_seconds"], 8)
+            self.assertEqual(clip["audio_streams"], [])
+            self.assertEqual((clip["video"]["width"], clip["video"]["height"]), (720, 1280))
+            self.assertTrue((output / "MUSE" / "t_0006.000.jpg").is_file())
+
     @unittest.skipUnless(sys.platform == "win32", "Windows local drafts")
     def test_draft(self):
         with tempfile.TemporaryDirectory() as tmp:
